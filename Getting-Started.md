@@ -1,45 +1,57 @@
 # Getting Started
 
-## Running the app
+## Run it
 
-`joinfs-jfs-toolkit` is a plain HTML/CSS/JS app (ES modules) with no build step and no backend — it just needs to be served over `http://` (not opened as a `file://` URL, since browsers block ES module imports from `file://`).
-
-Clone the repo, then serve it with any static file server, for example:
+The app uses ES modules, so it must be served over HTTP (opening `index.html` as a `file://` page does not work in
+most browsers). From the repository folder:
 
 ```sh
-npx serve .
+npm run serve        # http://localhost:5500
 ```
 
-or, in VS Code, right-click `index.html` → **Open with Live Server**.
+Any other static file server works too (`npx serve .`, VS Code Live Server). Node 22 or newer is needed only for the
+tiny server and the tests (`npm test`).
 
-Then open the printed URL (e.g. `http://localhost:5500/`) in a Chromium-based browser (recommended — see [File System Access API](#file-system-access-api) below).
+## Open recordings
 
-![Empty project — no tracks loaded yet](images/overview-empty.png)
+> [!TIP]
+> **Drag several files at once.** Select multiple `.jfs` and `.gpx` files in your file manager and drop them
+> together onto the map or the timeline: they are all imported in one go (the Import button and Ctrl+O also allow
+> selecting several files). Files of other types in the same drop are ignored.
 
-## Loading your first tracks
+Three ways, all equivalent:
 
-There are two ways to add a track to the project:
+- drag one or more files onto the map or the timeline,
+- press **Import** in the toolbar,
+- press **Ctrl+O** (Cmd+O on a Mac).
 
-- **Import button** (or `Ctrl+O`) — opens a file picker for `.jfs` and `.gpx` files.
-- **Drag and drop** a `.jfs` or `.gpx` file onto the map or the timeline.
+Accepted files: `.jfs` and `.gpx`. The app looks at the content, not only the name, so a GPX file named `.jfs` is
+still treated as GPX.
 
-A `.jfs` file is decoded directly — if it contains multiple recorded aircraft, each one becomes its own independent track.
+- A `.jfs` file adds one track per recorded aircraft.
+- A `.gpx` file opens the converter dialog where you choose aircraft type, callsign and so on; its result is added as
+  a track. With several GPX files in one drop, the dialog opens for each of them in turn. See [Saving and Formats](Saving-and-Formats).
 
-A `.gpx` file is routed through the real [`joinfs-gpx-to-jfs-webcomponent`](https://github.com/joeherwig/joinfs-gpx-to-jfs-webcomponent) converter, opened as a modal dialog so you can review/adjust the conversion (ICAO type, callsign, livery, ground-elevation correction, target build variant) before it's added to the project:
+If something looks off (an older file layout, an ambiguous tail), a notice appears in the top right corner and
+disappears by itself after a while.
 
-![The GPX-to-JFS conversion modal, embedded from the real gpx-to-jfs-webcomponent](images/gpx-import-modal.png)
+## Look around
 
-Once loaded, tracks appear both on the map and as rows in the timeline below it:
+Select a track by clicking its path, its arrow, its row on the timeline or its entry in the legend. The other tracks
+fade so you can follow one. Click an empty spot on the map or press **Esc** to clear the selection. Press **Space** to
+play. More in [Map and Timeline](Map-and-Timeline).
 
-![Two tracks loaded — one from GPX import, one from a .jfs file](images/overview-loaded.png)
+## Edit and save
 
-## File System Access API
+Right-click a track row for its actions, drag a row to move it in time, press **Ctrl+Z** to undo. See
+[Editing Tracks](Editing-Tracks). Press **Save** (or **Ctrl+S**) to write one `.jfs` file with all tracks. Choose
+the **build variant** in the toolbar first if you need to; see [Saving and Formats](Saving-and-Formats).
 
-In Chromium-based browsers (Chrome, Edge), import/save use the native File System Access API (`showOpenFilePicker`/`showSaveFilePicker`). In other browsers, the app falls back to a standard `<input type=file>` picker and a Blob download for saving — everything still works, just without a native "Save As" dialog.
+## Language and theme
 
-## Next steps
+- **Language:** English and German. Add `?lang=de` or `?lang=en` to the address to force one; otherwise the browser
+  language is used.
+- **Theme:** the *Auto / Light / Dark* selector at the right of the toolbar; *Auto* follows your system's colour
+  scheme. The map has its own layer button (dark, light, satellite).
 
-- [Map View](Map-View) — tile layers, altitude coloring, event markers
-- [Timeline View](Timeline-View) — lanes, zoom/pan, scrubbing, playback
-- [Editing Tracks](Editing-Tracks) — moving/removing tracks and saving
-- [Keyboard Shortcuts](Keyboard-Shortcuts)
+Details, with screenshots of the light, dark and satellite looks, are on [Language and Theme](Language-and-Theme).

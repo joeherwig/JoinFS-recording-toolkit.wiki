@@ -1,28 +1,79 @@
 # Editing Tracks
 
-The toolkit's editing model is deliberately small in v1: you can move a track in time, or remove it. There's no per-frame trimming or value editing.
+Nothing you do changes your original files. Edits live in the open page and reach a file only when you save.
 
-## Moving a track in time
+## Undo and redo
 
-Drag a row's canvas body left/right in the [timeline](Timeline-View) (mouse or touch) to shift when that track's aircraft appears, relative to the rest of the project. This changes the track's time offset only — the underlying frame data is untouched until you save. A newly-imported track always starts at project time `t=0` until you move it.
+Every change is a command in a history: **Ctrl+Z** undoes, **Ctrl+Shift+Z** (or Ctrl+Y) redoes, and the two arrow
+buttons in the toolbar do the same. Moving, removing, pinning and trimming are all covered.
 
-## Removing a track
+## Move a track in time
 
-Click the **×** button on a row's sidebar to remove that track from the project entirely. This is immediate and not undoable — if you didn't mean to, re-import the source file.
+Drag a row on the timeline sideways. The track keeps its frames; only its offset changes, so you can line up
+recordings made at different moments. Release to apply; undo restores the old position.
 
-## Saving / exporting
+A pinned track (below) cannot be dragged.
 
-Press the **Save** button (or `Ctrl+S`) to export the whole project as a single `.jfs` file that JoinFS can load and play back. Before writing, all track offsets are rebased so the earliest effective frame time is ~0 (matching how JoinFS's own recorder shifts appended frame times), and every track still in the project is merged into one file — regardless of which source file(s) or GPX imports it originally came from.
+## The 00:00 rule
 
-### Build variant (FS2024 vs. other)
+The timeline's **00:00** is where the saved file starts. If you move a track so that part of it lies before 00:00:
 
-The toolbar's build-variant dropdown controls the tail layout written for each aircraft:
+- the map and the timeline show that part as cut (the track simply starts at the left edge),
+- on **Save** those frames are removed; the last gear, flaps, lights and name values from before the cut are written
+  again at 00:00, so the replay starts in the right state,
+- other tracks keep their exact timeline positions (a track that starts later keeps its lead-in),
+- a track that lies completely before 00:00 is not saved.
 
-- **FS2024 (with livery)** — the 3-string tail layout, livery preserved when the source track has one. This is the default, since it's the most common current build.
-- **Other builds** (FSX/P3D/MSFS2020/X-Plane) — the 2-string tail layout. Livery is **not** written at all in this format — not just left empty, the field is genuinely absent — so saving with this option drops livery information if the track had any.
+Nothing is stored for this: move the track back to the right and the whole track is back.
 
-Your choice is remembered in the browser (`localStorage`) and pre-selected the next time you open the app, so you don't need to re-pick it every session.
+## Remove a track
 
-### Re-opening a saved project
+The × in the track's row removes it from the project after a confirmation. **Ctrl+Z** brings it back.
 
-There's no separate project file — re-opening the `.jfs` you exported is the way to resume editing later. Every track it contains loads back in exactly as it was when saved (offsets already baked in).
+## Track actions
+
+The functions that work on one track are plugins and are reached in two ways:
+
+- **right-click** the track's row (the name column or the chart); the track is selected and a menu opens,
+- the **⋮** button at the right of the **+/−** buttons in the timeline header; it works on the selected track, or on
+  the only track when just one is loaded.
+
+Menu entries have icons and come from the [plugins](Plugin-Concept). The menu closes with **Esc** or a click outside.
+
+![The track menu with Pin and Trim](images/track-menu.png)
+
+### Pin / unpin track
+
+Locks a track in time. A pinned track shows a pin on its row and cannot be dragged. Use it to protect a reference
+track while you line up the others. Undoable. A pin is a working aid only; it is not saved in the recording.
+
+### Trim track
+
+Cuts the start and the end off a track **without changing it**, until you save.
+
+1. Right-click the track and choose **Trim track…**. A dialog opens over the map; the timeline and the playhead stay
+   usable.
+2. Set the part to keep:
+   - drag the two handles on the range bar (click the bar to move the nearer handle; with a handle focused the
+     arrow keys move it by 1 s, Shift by 10 s),
+   - or move the playhead to the wanted spot and press **Start = playhead** or **End = playhead**,
+   - **Reset** brings back the whole track.
+3. The line above the bar shows what is kept and how much of the whole, for example *Keeping 00:00:03.7 –
+   00:00:10.9 (00:00:07.2 of 00:00:14.8)*.
+4. **Apply** stores the trim (one undoable step). **Cancel**, the **×** or **Esc** closes the dialog and keeps
+   whatever was applied before.
+
+![The trim dialog: range bar, playhead buttons, Reset, Cancel and Apply](images/trim-dialog.png)
+
+While the dialog is open, and after Apply, the timeline and the map show the track **as it will be saved**: only
+the kept part is drawn and the arrow is hidden outside it. While you are still adjusting, the cut parts are hinted in
+grey with amber borders.
+
+On Save, the cut parts are removed and the state of gear, flaps, lights and names from before the new start is
+written again at the start, so the replay begins correctly. Simulator events before the start are dropped. The
+trim follows the track when you move it. Trimmed recordings start at 00:00 in the saved file.
+
+## Not editable (yet)
+
+Adding, deleting or moving single gear, flaps or light events is planned as a further plugin. See
+[Plugin Concept](Plugin-Concept#roadmap).
